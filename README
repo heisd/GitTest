@@ -1,0 +1,84 @@
+# git 学习
+
+## 1.需要在本地初始化仓库
+
+```bash
+git init
+```
+
+## 2.Git 分支管理(esp32串口最小程序/Ros源代码管理)
+
+注意`这个README只在主分支上`，主分支上仅有我们这一个README
+合并不同分支使用Git merge命令
+比如我这个ESP32的代码和我的ROS2的代码都写好了，我们可以合并这两个分支，最后获取到完整的代码环境
+我感觉Git branch 最大的作用就是做环境隔离（当然仅限本人的看法）
+当然我在使用像claude code 这种代码工具来维护我远程的时候，我发现了他就是会新建一个分支来解决问题，哈哈哈，因为这样可以避免他改错之后我们还要恢复到上一个提交，这个很麻烦
+当然也可以做到,下面是怎么恢复到我们的Git上一次提交的历史
+
+
+```bash
+# 1.查看我们的Git log (针对的是我们已经提交的代码)
+git log --online
+# 2.找到我们那次的Git commit(删除错误的提交，在Git log中将消失(使用我们的Git reflog可以恢复))/使用git revert(保留那次commit的修改在Git log中)
+git reset --hard "你那次commit的编号" \
+
+git revert "你那次commit的编号"
+```
+
+```bash
+git branch -M main
+```
+
+## 3.Git add 将我们的文件放在暂存区
+
+这个也是只是配合我们的commit 命令，一般来说我们都是add之后就commit了
+
+```bash
+git add README
+```
+
+## 4.Git commit 将我们的文件存在Git树上并且可以使用Git log看到(如果不污染我们的Git 历史可以使用Git stash（暂存我们这次的更改） 这个我不经常使用完全可以使用add+commit来代替)
+
+这个可以说是整个Git中最重要的指令之一
+
+```bash
+git commit -m "explain_git"
+```
+
+其中我们的git restore 和 git rebase 都是和我们这个有关的
+目前我现在就遇见了这个git rebase 的使用，这个是修改我们已经commit上的文件，给你假设一个场景，比如你的同事不小心将我们的公司的重要文件（银行卡密码）给git上去了，我们在翻看commit记录的时候，看到了，我们会怎么做，嘻嘻嘻，当然这只是举一个例子，我们翻看commit log的时候我们要修改某一次的commit，就要使用rebase命令
+这个命令可以让我们的已经在git log 里面的东西来看到,这个命令看是不是有什么不该弄的东西给Git上去了，当然如果是某些文件我们要使用，建议可以在.gitignore文件中添加
+
+git restore （针对我们未提交的代码）就是针对我们的本次修改不满意直接回到上次commit的时候使用，当然我们
+
+
+
+## 5.Git remote 添加我们的远程仓库（一搬只需要一次（除非你这个分支连接了好几个远程仓库））
+
+```bash
+git remote add <remote-name> <remote-url> 
+```
+
+## 6.Git pull 从远端拉取最新的代码（在该分支上的）
+
+当我们远程分支上有本地没有的更新将会产生冲突，如果远程分支和本地修改的是同一个文件的话，就需要人来手工合并，并且判断哪些需要保留，哪些不需要保留，一般会有我们的HEAD标头来让你快速寻找的
+
+```bash
+git pull <remote-name> <remote-branch>  
+```
+
+## 7.Git push 将我们的本地修改更新到云端
+
+在这个分支上，如果远程最新分支上有我们本地这个分支上没有的将会无法推送，导致这个的原因大概率是因为你那一个勤奋的同事已经更新了远程仓库，这个时候就会产生冲突，当然也有避免冲突产生的办法，一进我们的Git工作空间就pull，哈哈哈，如果实在还是提交不上去，就加上--force
+
+```bash
+git push <remote-name> <remote-branch>
+```
+
+## 8.git status 
+
+快速的查询我们的Git状态
+
+```bash
+git status
+```
