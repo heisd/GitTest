@@ -1,0 +1,10 @@
+<xml version="1.0"?>
+<package>
+  <name>simple_node</name>
+  <version>0.1.0</version>
+  <description>A simple ROS2 node in C++</description>
+  <dependency>rclcpp</dependency>
+  <dependency>std_msgs</dependency>
+  <maintainer email="you@example.com">Your Name</maintainer>
+  <license>Apache License 2.0</license>
+</package>
