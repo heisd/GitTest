@@ -18,9 +18,9 @@ git init
 
 ```bash
 # 1.查看我们的Git log (针对的是我们已经提交的代码)
-git log --online
+git log --oneline
 # 2.找到我们那次的Git commit(删除错误的提交，在Git log中将消失(使用我们的Git reflog可以恢复))/使用git revert(保留那次commit的修改在Git log中)
-git reset --hard "你那次commit的编号" \
+git reset --hard "你那次commit的编号"
 
 git revert "你那次commit的编号"
 ```
@@ -69,7 +69,7 @@ git pull <remote-name> <remote-branch>
 
 ## 7.Git push 将我们的本地修改更新到云端
 
-在这个分支上，如果远程最新分支上有我们本地这个分支上没有的将会无法推送，导致这个的原因大概率是因为你那一个勤奋的同事已经更新了远程仓库，这个时候就会产生冲突，当然也有避免冲突产生的办法，一进我们的Git工作空间就pull，哈哈哈，如果实在还是提交不上去，就加上--force
+在这个分支上，如果远程最新分支上有我们本地这个分支上没有的将会无法推送，导致这个的原因大概率是因为你那一个勤奋的同事已经更新了远程仓库，这个时候就会产生冲突，当然也有避免冲突产生的办法，一进我们的Git工作空间就pull，哈哈哈，若推送被拒绝，先运行 git fetch 并检查远程提交，再按实际情况合并或变基；不要直接用 --force 覆盖远程历史
 
 ```bash
 git push <remote-name> <remote-branch>
