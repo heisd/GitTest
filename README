@@ -1,84 +1,123 @@
-# git 学习
+# Git 学习与常用工作流
 
-## 1.需要在本地初始化仓库
+这个仓库的 `main` 分支主要保存 Git 学习说明。这里围绕“查看状态 → 修改 → 暂存 → 提交 → 同步”整理常用操作，并区分分支、撤销与临时保存的用途。
 
-```bash
-git init
-```
+## 获取仓库与初始化的区别
 
-## 2.Git 分支管理(esp32串口最小程序/Ros源代码管理)
-
-注意`这个README只在主分支上`，主分支上仅有我们这一个README
-合并不同分支使用Git merge命令
-比如我这个ESP32的代码和我的ROS2的代码都写好了，我们可以合并这两个分支，最后获取到完整的代码环境
-我感觉Git branch 最大的作用就是做环境隔离（当然仅限本人的看法）
-当然我在使用像claude code 这种代码工具来维护我远程的时候，我发现了他就是会新建一个分支来解决问题，哈哈哈，因为这样可以避免他改错之后我们还要恢复到上一个提交，这个很麻烦
-当然也可以做到,下面是怎么恢复到我们的Git上一次提交的历史
-
+已有远程仓库时，直接克隆：
 
 ```bash
-# 1.查看我们的Git log (针对的是我们已经提交的代码)
-git log --oneline
-# 2.找到我们那次的Git commit(删除错误的提交，在Git log中将消失(使用我们的Git reflog可以恢复))/使用git revert(保留那次commit的修改在Git log中)
-git reset --hard "你那次commit的编号"
-
-git revert "你那次commit的编号"
+git clone https://github.com/heisd/GitTest.git
+cd GitTest
+git status
+git remote -v
 ```
 
-```bash
-git branch -M main
-```
+只有从一个尚未被 Git 管理的本地目录开始时，才需要 `git init`。克隆通常已经创建 `origin`，不必再次添加同名远程。
 
-## 3.Git add 将我们的文件放在暂存区
+## 工作区、暂存区与提交
 
-这个也是只是配合我们的commit 命令，一般来说我们都是add之后就commit了
+| 层次 | 含义 | 常用查看 |
+| --- | --- | --- |
+| 工作区 | 当前目录中的文件修改 | git diff |
+| 暂存区 | 准备进入下一次提交的修改 | git diff --staged |
+| 提交历史 | 已保存的版本 | git log --oneline |
 
-```bash
-git add README
-```
-
-## 4.Git commit 将我们的文件存在Git树上并且可以使用Git log看到(如果不污染我们的Git 历史可以使用Git stash（暂存我们这次的更改） 这个我不经常使用完全可以使用add+commit来代替)
-
-这个可以说是整个Git中最重要的指令之一
-
-```bash
-git commit -m "explain_git"
-```
-
-其中我们的git restore 和 git rebase 都是和我们这个有关的
-目前我现在就遇见了这个git rebase 的使用，这个是修改我们已经commit上的文件，给你假设一个场景，比如你的同事不小心将我们的公司的重要文件（银行卡密码）给git上去了，我们在翻看commit记录的时候，看到了，我们会怎么做，嘻嘻嘻，当然这只是举一个例子，我们翻看commit log的时候我们要修改某一次的commit，就要使用rebase命令
-这个命令可以让我们的已经在git log 里面的东西来看到,这个命令看是不是有什么不该弄的东西给Git上去了，当然如果是某些文件我们要使用，建议可以在.gitignore文件中添加
-
-git restore （针对我们未提交的代码）就是针对我们的本次修改不满意直接回到上次commit的时候使用，当然我们
-
-
-
-## 5.Git remote 添加我们的远程仓库（一搬只需要一次（除非你这个分支连接了好几个远程仓库））
-
-```bash
-git remote add <remote-name> <remote-url> 
-```
-
-## 6.Git pull 从远端拉取最新的代码（在该分支上的）
-
-当我们远程分支上有本地没有的更新将会产生冲突，如果远程分支和本地修改的是同一个文件的话，就需要人来手工合并，并且判断哪些需要保留，哪些不需要保留，一般会有我们的HEAD标头来让你快速寻找的
-
-```bash
-git pull <remote-name> <remote-branch>  
-```
-
-## 7.Git push 将我们的本地修改更新到云端
-
-在这个分支上，如果远程最新分支上有我们本地这个分支上没有的将会无法推送，导致这个的原因大概率是因为你那一个勤奋的同事已经更新了远程仓库，这个时候就会产生冲突，当然也有避免冲突产生的办法，一进我们的Git工作空间就pull，哈哈哈，若推送被拒绝，先运行 git fetch 并检查远程提交，再按实际情况合并或变基；不要直接用 --force 覆盖远程历史
-
-```bash
-git push <remote-name> <remote-branch>
-```
-
-## 8.git status 
-
-快速的查询我们的Git状态
+修改本仓库的说明后：
 
 ```bash
 git status
+git diff
+git add README
+git diff --staged
+git commit -m "docs: update Git learning notes"
 ```
+
+本仓库文件名是 `README`，并非 `README.md`。暂存一个文件不会自动产生提交，提交也不会自动推送到远程。
+
+## 使用分支隔离任务
+
+```bash
+git switch -c docs/example
+# 修改并提交
+git status
+git log --oneline --decorate -5
+```
+
+分支是对提交的引用，可用于隔离不同实验。它不会自动隔离外部数据库、服务或所有本地生成文件。
+
+完成任务后，可将改动合并回目标分支，或通过 Pull Request 进行审查。合并前确认当前分支和工作区状态。
+
+## 远程同步
+
+查看远程与分支：
+
+```bash
+git remote -v
+git branch -vv
+git fetch origin
+```
+
+首次推送新分支并设置上游：
+
+```bash
+git push -u origin docs/example
+```
+
+`fetch` 更新远程引用，方便先比较；`pull` 会进一步执行集成，具体使用 merge 还是 rebase 受参数与配置影响。若只允许快进，可在适合的分支上使用：
+
+```bash
+git pull --ff-only
+```
+
+推送被拒绝通常意味着远程存在本地未包含的提交，不等于一定发生文本冲突。应先 fetch、检查差异，再选择合并或变基，而不是直接覆盖远程历史。
+
+## 合并冲突怎么处理
+
+发生冲突时：
+
+1. 使用 `git status` 确认冲突文件和正在执行的操作。
+2. 编辑文件，理解两侧修改并整理最终内容。
+3. 删除冲突标记，检查 `git diff`。
+4. `git add` 已解决文件。
+5. 若是 merge，完成合并提交；若是 rebase，按状态提示继续 rebase。
+
+不同操作的继续或取消命令不同，不要在不清楚当前状态时混用。
+
+## 撤销：根据修改所在位置选择
+
+| 目标 | 示例 | 后果 |
+| --- | --- | --- |
+| 取消暂存，保留工作区 | git restore --staged README | 修改仍在文件中 |
+| 丢弃未暂存的文件修改 | git restore README | 未提交修改会被丢弃 |
+| 撤销已提交的改动并保留历史 | git revert COMMIT_SHA | 创建一个新的反向提交 |
+| 暂时保存进行中的修改 | git stash push -m "wip" | 默认保存已跟踪文件的修改 |
+
+`COMMIT_SHA` 需替换为实际提交。使用 `git restore` 前先查看 diff，确认准备丢弃的内容。
+
+`reset` 和 `rebase` 会涉及引用或历史调整，与 `revert` 不同。尤其 `reset --hard` 会覆盖工作区与暂存区，不适合作为日常“试一下”的撤销命令。
+
+## 临时保存与恢复
+
+```bash
+git stash push -m "wip"
+git stash list
+git stash apply
+```
+
+`apply` 恢复后保留 stash 项；`pop` 通常在成功恢复后移除它。默认 stash 不包含未跟踪文件，如需保存它们，应了解 `-u` 的含义再使用。
+
+## 历史与常见误区
+
+```bash
+git log --oneline --graph --decorate -10
+git reflog
+```
+
+- `.gitignore` 只影响未跟踪内容的忽略，不会自动清除已提交历史。
+- rebase 不是通用的敏感信息清理工具；已经公开的信息不能仅靠删除当前文件解决。
+- `git commit` 是本地版本保存，`git push` 才更新远程。
+- “开始工作先 pull”不能完全避免冲突，还需要检查分支与本地修改。
+- 发现误操作时先停止继续覆盖，用状态和 reflog 理解发生了什么。
+
+以上命令用于学习 Git 工作流，不需要同时按顺序全部执行。
